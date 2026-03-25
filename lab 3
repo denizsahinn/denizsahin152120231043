@@ -1,0 +1,146 @@
+#include <iostream>
+using namespace std;
+
+struct Song {
+    string title;
+    string artist;
+    int ratings[3];
+
+    Song* next;
+    Song* prev;
+};
+
+// Global pointerlar
+Song* head = NULL;
+Song* tail = NULL;
+Song* current = NULL;
+
+// Şarkı ekleme (sona)
+void addSong(string title, string artist, int r1, int r2, int r3) {
+    Song* newSong = new Song;
+
+    newSong->title = title;
+    newSong->artist = artist;
+    newSong->ratings[0] = r1;
+    newSong->ratings[1] = r2;
+    newSong->ratings[2] = r3;
+
+    newSong->next = NULL;
+    newSong->prev = NULL;
+
+    if (head == NULL) {
+        head = tail = current = newSong;
+    } else {
+        tail->next = newSong;
+        newSong->prev = tail;
+        tail = newSong;
+    }
+}
+
+// Next
+void nextSong() {
+    if (current != NULL && current->next != NULL) {
+        current = current->next;
+    } else {
+        cout << "Sonraki sarki yok!\n";
+    }
+}
+
+// Prev
+void prevSong() {
+    if (current != NULL && current->prev != NULL) {
+        current = current->prev;
+    } else {
+        cout << "Onceki sarki yok!\n";
+    }
+}
+
+// Current silme
+void removeCurrent() {
+    if (current == NULL) return;
+
+    Song* temp = current;
+
+    // Tek eleman varsa
+    if (head == tail) {
+        head = tail = current = NULL;
+    }
+    // Head ise
+    else if (current == head) {
+        head = head->next;
+        head->prev = NULL;
+        current = head;
+    }
+    // Tail ise
+    else if (current == tail) {
+        tail = tail->prev;
+        tail->next = NULL;
+        current = tail;
+    }
+    // Ortadaysa
+    else {
+        current->prev->next = current->next;
+        current->next->prev = current->prev;
+        current = current->next;
+    }
+
+    delete temp;
+}
+
+// Listeyi yazdır
+void display() {
+    Song* temp = head;
+
+    while (temp != NULL) {
+        if (temp == current)
+            cout << "-> "; // current göster
+
+        cout << temp->title << " - " << temp->artist << " | Ratings: ";
+
+        for (int i = 0; i < 3; i++) {
+            cout << temp->ratings[i] << " ";
+        }
+
+        cout << endl;
+        temp = temp->next;
+    }
+}
+
+// Menü
+int main() {
+    int choice;
+
+    do {
+        cout << "\n1- Sarki Ekle\n2- Next\n3- Prev\n4- Current Sil\n5- Listeyi Goster\n0- Cikis\n";
+        cin >> choice;
+
+        if (choice == 1) {
+            string title, artist;
+            int r1, r2, r3;
+
+            cout << "Sarki adi: ";
+            cin >> title;
+            cout << "Sanatci: ";
+            cin >> artist;
+            cout << "3 rating gir: ";
+            cin >> r1 >> r2 >> r3;
+
+            addSong(title, artist, r1, r2, r3);
+        }
+        else if (choice == 2) {
+            nextSong();
+        }
+        else if (choice == 3) {
+            prevSong();
+        }
+        else if (choice == 4) {
+            removeCurrent();
+        }
+        else if (choice == 5) {
+            display();
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
